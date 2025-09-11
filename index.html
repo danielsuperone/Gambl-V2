@@ -497,8 +497,26 @@
   .tower-play-again-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4); }
   @media (max-width: 1024px) { .tower-main { flex-direction: column; } .tower-left { max-width: none; } .tower-right { min-width: auto; } }
 
+  /* Mobile fix: prevent multiplier badge from overlapping eggs */
+  @media (max-width: 640px) {
+    /* Put the badge below each row and make room for it */
+    .tower-level { margin-bottom: 28px; }
+    .tower-multiplier-display {
+      top: auto;            /* override the negative top */
+      bottom: -18px;        /* sit just below the row */
+      right: 0;
+      left: 0;              /* center horizontally */
+      margin: 0 auto;
+      transform: none;
+      font-size: 11px;
+      padding: 2px 6px;
+    }
+  }
+
   /* --- End Stake-inspired additions --- */
   </style>
+  <!-- Polished visual theme (presentation only, no logic changes) -->
+  <link rel="stylesheet" href="assets/theme.css">
 </head>
 <body class="bg-slate-950">
   <div id="root"></div>
@@ -3480,6 +3498,20 @@
     }
     
      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+  <script>
+    // UI-only microlight: move highlight spot on branded buttons and tower eggs
+    (function(){
+      const sel = '.btn, .primary-btn, .dice-bet-btn, .tower-bet-btn, .tower-cashout-btn, .blackjack-btn, .play-btn, .play-btn-enhanced, .tower-egg';
+      function handle(e){
+        const r = e.currentTarget.getBoundingClientRect();
+        const x = ((e.clientX || 0) - r.left) / (r.width || 1) * 100;
+        e.currentTarget.style.setProperty('--mx', x + '%');
+      }
+      function bind(el){ el.addEventListener('mousemove', handle); el.addEventListener('touchmove', ev=>{ if(!ev.touches[0]) return; const t=ev.touches[0]; const r=el.getBoundingClientRect(); const x=((t.clientX - r.left)/(r.width||1))*100; el.style.setProperty('--mx', x+'%'); }, {passive:true}); }
+      const init = () => document.querySelectorAll(sel).forEach(bind);
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+    })();
   </script>
 </body>
 </html>
