@@ -1984,10 +1984,12 @@
       );
     }
 
+    /* Redesigned LoginModal to match provided reference: frosted card, gradient border, larger visual hierarchy
+       Keeps the same fields and behavior (username, password, remember, login). */
     function LoginModal({ onLogin, users }) {
       const [form, setForm] = useState({ username: "", password: "", remember: false });
       const [error, setError] = useState("");
-      // On mount, try to prefill from stored credentials
+
       useEffect(()=>{
         try{
           const rem = localStorage.getItem('gambl_remembered_user');
@@ -1996,20 +1998,19 @@
             if (creds.username) setForm(f=>({ ...f, username: creds.username, remember: true }));
             if (creds.password) setForm(f=>({ ...f, password: creds.password, remember: true }));
             if (creds.username && creds.password){
-              // attempt auto-login silently
               const found = users.find(u => u.username === creds.username && u.password === creds.password);
-              if (found){
-                onLogin(found);
-              }
+              if (found){ onLogin(found); }
             }
           }
         }catch(e){}
       },[]);
+
       const handleChange = e => {
         const { name, value, type, checked } = e.target;
         if (type === 'checkbox') return setForm(f=>({...f, [name]: checked}));
         setForm(f => ({ ...f, [name]: value }));
       };
+
       const handleSubmit = e => {
         e.preventDefault();
         const found = users.find(u => u.username === form.username.trim().toLowerCase() && u.password === form.password);
@@ -2024,54 +2025,66 @@
           setError("Invalid credentials");
         }
       };
+
+      // Local styles for the modal (kept minimal and scoped via class names)
+      const modalStyles = (
+        <style>{`
+          :root{ --login-accent:#00ff94; --login-accent-2:#00f0ff; }
+          .login-overlay{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(6,10,18,0.64); backdrop-filter:blur(6px); z-index:60 }
+          .login-card{ width:100%; max-width:520px; border-radius:14px; padding:18px; position:relative; }
+          .login-card::before{ content:''; position:absolute; inset:0; border-radius:14px; padding:1px; background:linear-gradient(90deg, rgba(59,130,246,0.9), rgba(16,185,129,0.9)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events:none }
+          .glass{ border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:16px; backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.04); }
+
+          .login-form h2{ color:var(--text-1, #f8fafc); font-size:20px; margin-bottom:6px }
+          .login-form p.lead{ color:var(--text-3, #94a3b8); margin-bottom:12px }
+
+          .input-row{ display:flex; flex-direction:column; gap:8px; margin-bottom:8px }
+          .input-row label{ color:var(--text-2, #94a3b8); font-size:13px }
+          .input-row input{ background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.04); color:var(--text-1, #fff); padding:12px 14px; border-radius:10px; outline:none }
+          .input-row input:focus{ box-shadow:0 6px 22px rgba(59,130,246,0.12); border-color:rgba(59,130,246,0.6) }
+
+          .login-actions{ display:flex; gap:12px; align-items:center; margin-top:8px }
+          .primary-login{ flex:1; background:linear-gradient(90deg,#00f7c3,#00c2ff); color:#041528; font-weight:800; padding:12px 14px; border-radius:10px; border:none; cursor:pointer }
+          .secondary{ background:transparent; color:var(--text-2,#94a3b8); border:1px solid rgba(255,255,255,0.04); padding:10px 12px; border-radius:10px }
+
+          .small-link{ color:var(--text-2,#94a3b8); font-size:13px }
+          .remember-row{ display:flex; align-items:center; gap:8px; color:var(--text-2,#94a3b8) }
+
+          @media(max-width:520px){ .login-card{ max-width:420px } }
+        `}</style>
+      );
+
       return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="bg-slate-900 rounded-2xl p-6 sm:p-8 shadow-lg w-full max-w-sm">
-            <h2 className="text-2xl font-bold mb-4 text-center text-slate-100">Login</h2>
-            <form className="space-y-4" onSubmit={handleSubmit} autoComplete="on">
-              <div>
-                <label className="block text-sm text-slate-400 mb-1">Username</label>
-                <input 
-                  name="username" 
-                  autoComplete="username" 
-                  type="text" 
-                  value={form.username} 
-                  onChange={handleChange} 
-                  className="w-full bg-slate-800 rounded-lg px-3 py-3 outline-none mobile-touch-target" 
-                  required 
-                />
-              </div>
-              <div>
-                <label className="block text-sm text-slate-400 mb-1">Password</label>
-                <input 
-                  name="password" 
-                  autoComplete="current-password" 
-                  type="password" 
-                  value={form.password} 
-                  onChange={handleChange} 
-                  className="w-full bg-slate-800 rounded-lg px-3 py-3 outline-none mobile-touch-target" 
-                  required 
-                />
-              </div>
-              <div className="flex items-center gap-2">
-                <input 
-                  id="remember" 
-                  name="remember" 
-                  type="checkbox" 
-                  checked={form.remember} 
-                  onChange={handleChange} 
-                  className="h-5 w-5 mobile-touch-target" 
-                />
-                <label htmlFor="remember" className="text-sm text-slate-400">Remember me</label>
-              </div>
-              {error && <div className="text-rose-400 text-sm text-center">{error}</div>}
-              <button 
-                type="submit" 
-                className="w-full px-3 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 hover:from-blue-500 hover:to-emerald-400 text-sm font-semibold text-white shadow transition mobile-touch-target"
-              >
-                Login
-              </button>
-            </form>
+        <div className="login-overlay">
+          {modalStyles}
+          <div className="login-card">
+            <div className="glass login-form">
+              <h2>Sign in</h2>
+              <p className="lead">Enter your account credentials below.</p>
+              <form onSubmit={handleSubmit} autoComplete="on">
+                <div className="input-row">
+                  <label>Username or Email</label>
+                  <input name="username" autoComplete="username" type="text" value={form.username} onChange={handleChange} required />
+                </div>
+                <div className="input-row">
+                  <label>Password</label>
+                  <input name="password" autoComplete="current-password" type="password" value={form.password} onChange={handleChange} required />
+                </div>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:8}}>
+                  <label className="remember-row"><input id="remember" name="remember" type="checkbox" checked={form.remember} onChange={handleChange} /> Remember me</label>
+                  <a href="#" className="small-link">Forgot?</a>
+                </div>
+
+                {error && <div style={{color:'#ff7b7b',marginTop:10,fontSize:13}}>{error}</div>}
+
+                <div className="login-actions" style={{marginTop:14}}>
+                  <button type="submit" className="primary-login">Login</button>
+                  <button type="button" className="secondary" onClick={()=>{ /* keep existing flow for register */ window.alert('Register flow not changed'); }}>Register</button>
+                </div>
+
+                <div style={{marginTop:12,fontSize:13,color:'var(--text-2)'}}>By signing in you agree to the platform <a href="#" style={{color:'#9befff'}}>Terms</a>.</div>
+              </form>
+            </div>
           </div>
         </div>
       );
@@ -3390,6 +3403,15 @@
         emoji: '🏗️'
       },
     ];
+    // Demo users for local testing. These are intentionally simple and only for development.
+    // All demo users use the password 'admin' so credentials can be changed later.
+    const DEMO_USERS = [
+      { username: 'admin', password: 'admin', displayName: 'Administrator', canAccessAdmin: true },
+      { username: 'daniel', password: 'admin', displayName: 'Daniel Smith', canAccessAdmin: true },
+      { username: 'atilla', password: 'admin', displayName: 'Atilla Kaydona', canAccessAdmin: true },
+      { username: 'michael', password: 'admin', displayName: 'Michael Vella Gatt', canAccessAdmin: true },
+      { username: 'lucas', password: 'admin', displayName: 'Lucas Morgan', canAccessAdmin: true }
+    ];
     
     function GameCard({ game, onOpen }){
       return (
@@ -3412,6 +3434,8 @@
     
     function App(){
       const [balance, setBalance] = useState(1000);
+      // Current logged-in user (null = not signed in)
+      const [user, setUser] = useState(null);
       const [active, setActive] = useState('lobby');
       const [search, setSearch] = useState('');
       const crashContainerRef = useRef(null);
@@ -3449,6 +3473,27 @@
         }
       };
 
+      // Global keyboard shortcut: Ctrl+Shift+A opens admin panel for admin users
+      useEffect(() => {
+        function onKeyDown(e){
+          // Ignore if focus is in an input, textarea or contentEditable
+          const tag = (document.activeElement && document.activeElement.tagName) || '';
+          const editable = document.activeElement && (document.activeElement.isContentEditable || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT');
+          if (editable) return;
+
+          // Check for Ctrl+Shift+A (Windows/ Linux) or Meta+Shift+A on macOS as well
+          const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+          const ctrlKey = isMac ? e.metaKey : e.ctrlKey;
+          if (ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')){
+            if (user && user.canAccessAdmin){
+              window.open('admin-panel.html', '_blank');
+            }
+          }
+        }
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+      }, [user]);
+
       return (
         <div className="app-shell">
           <aside className="sidebar">
@@ -3459,6 +3504,10 @@
               {GAME_DEFS.map(g => (
                 <div key={g.id} className={`nav-item ${active===g.id ? 'active':''}`} onClick={()=>openGame(g.id)}><span className="indicator"/>{g.title}</div>
               ))}
+              {/* Admin panel link only visible to users with admin access */}
+              {typeof user !== 'undefined' && user && user.canAccessAdmin ? (
+                <div className={`nav-item`} onClick={()=>window.open('admin-panel.html','_blank')} style={{marginTop:8}}><span className="indicator"/>Admin Panel</div>
+              ) : null}
             </div>
           </aside>
           <div className="main-area">
@@ -3470,6 +3519,14 @@
               <div className="balance-pill">
                 <span>Balance</span>
                 <span className="amount">${balance.toFixed(2)}</span>
+              </div>
+              <div style={{display:'flex',alignItems:'center',gap:12}}>
+                {user ? (
+                  <div style={{display:'flex',alignItems:'center',gap:8}}>
+                    <div style={{fontSize:13,color:'#cbd5e1'}}>Hi, <strong style={{color:'#fff'}}>{user.displayName || user.username}</strong></div>
+                    <button onClick={()=>{ setUser(null); try{ localStorage.removeItem('gambl_remembered_user'); }catch(e){} }} className="primary-btn" style={{padding:'8px 12px', fontSize:13}}>Logout</button>
+                  </div>
+                ) : null}
               </div>
             </div>
             <div className="content-scroll no-scrollbar">
@@ -3493,6 +3550,8 @@
               )}
             </div>
           </div>
+          {/* Show login modal when no user is signed in */}
+          {!user && <LoginModal users={DEMO_USERS} onLogin={(u)=>{ setUser(u); }} />}
         </div>
       );
     }
