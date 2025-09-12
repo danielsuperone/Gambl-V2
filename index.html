@@ -2030,10 +2030,23 @@
       const modalStyles = (
         <style>{`
           :root{ --login-accent:#00ff94; --login-accent-2:#00f0ff; }
-          .login-overlay{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(6,10,18,0.64); backdrop-filter:blur(6px); z-index:60 }
-          .login-card{ width:100%; max-width:520px; border-radius:14px; padding:18px; position:relative; }
-          .login-card::before{ content:''; position:absolute; inset:0; border-radius:14px; padding:1px; background:linear-gradient(90deg, rgba(59,130,246,0.9), rgba(16,185,129,0.9)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events:none }
-          .glass{ border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:16px; backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.04); }
+          /* Soft page overlay blur (subtle) */
+          .login-overlay{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(6,10,18,0.54); backdrop-filter:blur(8px) saturate(120%); -webkit-backdrop-filter:blur(8px) saturate(120%); z-index:60 }
+          /* Login card container */
+          .login-card{ width:100%; max-width:520px; border-radius:16px; padding:18px; position:relative; }
+          /* Dark frosted panel (no extra blur - main overlay provides the background blur) */
+          .glass{ position:relative; border-radius:12px; background:linear-gradient(180deg, rgba(13,17,23,0.78), rgba(13,17,23,0.70)); padding:18px; border:1px solid rgba(255,255,255,0.06); box-shadow: 0 10px 48px rgba(2,6,12,0.7), inset 0 1px 0 rgba(255,255,255,0.02); color: #e6eef8; overflow:visible; }
+
+          /* Gradient border moved to the glass itself */
+          .glass::before{ content:''; position:absolute; inset:-1px; border-radius:14px; padding:1px; background:linear-gradient(90deg, rgba(59,130,246,0.92), rgba(16,185,129,0.92)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events:none; }
+
+       /* Slightly increase contrast for form elements inside the dark glass
+         Use the same lighter background as the global input rule so all inputs
+         (username/password) appear consistent. */
+       .glass .input-row input{ background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.04); color:var(--text-1); }
+          .glass .primary-login{ color:#041528; }
+
+          /* removed outer card gradient/glow in favor of glass-inset border */
 
           .login-form h2{ color:var(--text-1, #f8fafc); font-size:20px; margin-bottom:6px }
           .login-form p.lead{ color:var(--text-3, #94a3b8); margin-bottom:12px }
@@ -3504,10 +3517,7 @@
               {GAME_DEFS.map(g => (
                 <div key={g.id} className={`nav-item ${active===g.id ? 'active':''}`} onClick={()=>openGame(g.id)}><span className="indicator"/>{g.title}</div>
               ))}
-              {/* Admin panel link only visible to users with admin access */}
-              {typeof user !== 'undefined' && user && user.canAccessAdmin ? (
-                <div className={`nav-item`} onClick={()=>window.open('admin-panel.html','_blank')} style={{marginTop:8}}><span className="indicator"/>Admin Panel</div>
-              ) : null}
+              {/* Admin panel intentionally hidden from sidebar — accessible only via keyboard shortcut */}
             </div>
           </aside>
           <div className="main-area">
